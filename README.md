@@ -3,7 +3,7 @@
 通过修改 system 分区的 `init.rc` 与 SELinux 策略，让 init 在开机时拉起一个sh来启动Magisk，SELinux 保持 Enforcing。Magisk 二进制与启动脚本全部放在 `/data/local/tmp`，system 镜像内只改策略和拉起入口，部分文件和思路感谢项目https://github.com/djakh564/LIO-AL00-Proot
 
 - Magisk 版本：31.1（aarch64）
-- SELinux：Enforcing，`magisk` 域以策略方式放行（`plat_sepolicy.cil` 中声明为 permissive 域），不使用 `setenforce 0`，不做运行时策略重载
+- SELinux：Enforcing，`magisk` 域以策略方式放行（`plat_sepolicy.cil` 中声明为 permissive 域）
 
 ## 部署到 system 分区
 
@@ -78,9 +78,9 @@ adb shell su -c /data/local/tmp/magisk_live_boot.sh status
 adb shell su -c /data/local/tmp/magisk_live_boot.sh stop
 ```
 
-`stop` 会卸载 live 挂载并重启 zygote，设备恢复无 Magisk 状态；确认后再重新 `up` 或直接进入刷机联调。
+`stop` 会临时卸载挂载并重启 zygote，设备恢复无 Magisk 状态
 
-### 刷入 system 后的开机联调
+### 刷入 system 后续
 
 1. 刷入第 1 节修改好的 system 镜像（payload 已在第 1 步布置好；若中途清过 `/data/local/tmp`，先重新执行第 1 步）。
 2. 重启设备，等待正常开机。
@@ -91,10 +91,7 @@ adb shell su -c /data/local/tmp/magisk_live_boot.sh stop
    adb shell dmesg | grep -i magisk_live
    ```
 
-
-5. 回归确认：连续重启 2~3 次，每次都重复第 4 条核对，确认开机拉起稳定。
-
-### 卸载回滚
+### 卸载
 
 - 设备侧：`adb shell rm -rf /data/local/tmp/magisk-adb /data/local/tmp/magisk_live_boot.sh`，重启后 `/debug_ramdisk` 的 live 挂载自动消失。
 - system 侧：还原 `init.rc` 的 exec 行与 `plat_sepolicy.cil` 的 5 行追加。
