@@ -1,0 +1,5 @@
+(type magisk)
+(typeattributeset domain (magisk))
+(typepermissive magisk)
+(typepermissive adbd)
+(typepermissive shell)
